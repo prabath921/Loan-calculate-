@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sejaya Loan Calculator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+        :root {
+            --primary: #e63946;
+            --secondary: #1d3557;
+            --success: #2b9348;
+            --bg: #fdfdfd;
+            --card: #ffffff;
+            --text: #0f172a;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .calculator-card {
+            background: var(--card);
+            width: 100%;
+            max-width: 440px;
+            padding: 35px 25px;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #f1f5f9;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        /* රවුම අයින් කරලා ලෝගෝ එකට පමණක් අවධානය ලබා දී ඇත */
+        .header img {
+            width: 100px;
+            height: auto;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05));
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin: 0;
+            color: var(--secondary);
+            font-weight: 800;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: #94a3b8;
+            margin: 6px 0 0;
+            font-weight: 500;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding-left: 4px;
+        }
+
+        select {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #f1f5f9;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            background-color: #f8fafc;
+            transition: all 0.3s;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            background-size: 18px;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+            background-color: #fff;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(230, 57, 70, 0.08);
+        }
+
+        .btn-calculate {
+            width: 100%;
+            background: linear-gradient(135deg, #e63946 0%, #d62828 100%);
+            color: white;
+            padding: 18px;
+            border: none;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 10px 15px -3px rgba(230, 57, 70, 0.3);
+        }
+
+        .btn-calculate:active { transform: scale(0.97); }
+
+        .result-section {
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            padding: 18px 12px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #f1f5f9;
+        }
+
+        .stat-card.saving { background: #f0fdf4; border-color: #dcfce7; }
+        .stat-title { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-value { font-size: 20px; font-weight: 800; display: block; margin-top: 6px; }
+
+        .total-banner {
+            background: var(--secondary);
+            color: white;
+            padding: 25px;
+            border-radius: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .total-banner span { font-size: 11px; text-transform: uppercase; font-weight: 600; opacity: 0.7; letter-spacing: 1px; }
+        .total-banner h2 { font-size: 36px; margin: 8px 0 0; font-weight: 800; letter-spacing: -1px; }
+
+        .summary-details {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 10px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .summary-item:last-child { margin-bottom: 0; }
+
+        .whatsapp-btn {
+            width: 100%;
+            background-color: #25D366;
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: 0.3s;
+        }
+
+        .whatsapp-btn:hover { background-color: #1eb954; }
+
+        .lang-switch {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .lang-switch button {
+            background: none;
+            border: 1px solid #e2e8f0;
+            color: #94a3b8;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        
+        .lang-switch button:hover { border-color: var(--primary); color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <div class="header">
+        <img src="IMG-20251011-WA0003.jpg" alt="Sejaya Logo" onerror="this.src='https://via.placeholder.com/100?text=SEJAYA'">
+        <h1 id="calcTitle">Sejaya Loan Calculator</h1>
+        <p>Simple • Fast • Reliable</p>
+    </div>
+
+    <div class="form-group">
+        <label id="lblType">Select Loan Category</label>
+        <select id="type" onchange="syncOptions()">
+            <option value="jlg">JLG - Capital Loans</option>
+            <option value="employer">Employer Loans</option>
+            <option value="ind">Individual Loans</option>
+            <option value="gold">Gold Loans</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label id="lblAmt">Desired Amount (Rs.)</label>
+        <select id="amount"></select>
+    </div>
+
+    <div class="form-group">
+        <label id="lblPeriod">Repayment Duration</label>
+        <select id="period"></select>
+    </div>
+
+    <button class="btn-calculate" id="btnCalc" onclick="calculate()">Get Calculation</button>
+
+    <div id="result" class="result-section">
+        <div class="stats-row">
+            <div class="stat-card">
+                <span class="stat-title" id="resEmi">Monthly EMI</span>
+                <span class="stat-value" id="outEMI" style="color: var(--secondary);"></span>
+            </div>
+            <div class="stat-card saving">
+                <span class="stat-title" id="resSave" style="color: var(--success);">Saving (1%)</span>
+                <span class="stat-value" id="outSaving" style="color: var(--success);"></span>
+            </div>
+        </div>
+
+        <div class="total-banner">
+            <span id="resTotalLbl">Monthly Total Payment</span>
+            <h2 id="outTotal"></h2>
+        </div>
+
+        <div class="summary-details">
+            <div class="summary-item">
+                <span id="resFullInt" style="color: #64748b; font-weight: 600;">Total Interest Cost</span>
+                <span id="outFullInt" style="font-weight: 800; color: #ef4444;"></span>
+            </div>
+            <div class="summary-item">
+                <span id="resFullSave" style="color: #64748b; font-weight: 600;">Final Savings Fund</span>
+                <span id="outFullSave" style="font-weight: 800; color: var(--success);"></span>
+            </div>
+        </div>
+
+        <button class="whatsapp-btn" onclick="shareWhatsApp()">
+            <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-2.32 0-4.208 1.888-4.208 4.208 0 .744.192 1.44.544 2.048l-.576 2.112 2.16-.56c.592.32 1.264.512 1.976.512 2.32 0 4.208-1.888 4.208-4.208 0-2.32-1.888-4.208-4.208-4.208zm2.504 5.92c-.104.288-.6.576-.832.6-.232.024-.456.04-.68.04s-.48-.04-.68-.112a4.42 4.42 0 01-1.328-.84c-.368-.328-.664-.72-.888-1.168-.112-.224-.184-.456-.184-.712s.064-.488.192-.664c.128-.176.336-.208.456-.208.12 0 .24 0 .336.008.096.008.216-.04.336.248.12.288.408 1.008.44 1.08.032.072.056.16.008.256-.048.096-.104.16-.208.28-.104.12-.216.272-.312.368-.104.104-.216.216-.096.424.12.208.52.856 1.112 1.384.76.68 1.4.888 1.6.992s.424.088.584-.096c.16-.184.68-.8.864-1.072s.368-.224.624-.128c.256.096 1.616.76 1.896.904.28.144.464.216.536.336.072.128.072.744-.192 1.032zM12 2C6.477 2 2 6.477 2 12c0 1.891.524 3.662 1.435 5.18L2 22l4.945-1.398A9.957 9.957 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg>
+            Send Plan via WhatsApp
+        </button>
+    </div>
+
+    <div class="lang-switch">
+        <button onclick="toggleLang()">Switch Language (සිංහල / தமிழ்)</button>
+    </div>
+</div>
+
+<script>
+    let currentLang = 'en';
+    let lastCalc = {};
+
+    const table6Month = {
+        10000: 2030, 15000: 3050, 20000: 4060, 25000: 5080, 
+        30000: 6090, 35000: 7100, 40000: 8120, 45000: 9130, 50000: 10150
+    };
+
+    const data = {
+        jlg: {
+            amounts: Array.from({length: 39}, (_, i) => 10000 + (i * 5000)),
+            periods: [6, 12, 18, 24],
+            factors: {12: 118.2, 18: 89.6, 24: 74.7}
+        },
+        employer: {
+            amounts: [10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000],
+            periods: [6]
+        },
+        ind: {
+            amounts: [...Array.from({length: 21}, (_, i) => 100000 + (i * 10000)), ...Array.from({length: 18}, (_, i) => 325000 + (i * 25000))],
+            periods: [12, 18, 24, 30, 36],
+            factors: {12: 118.2, 18: 89.5, 24: 75.1, 30: 66.5, 36: 60.9}
+        },
+        gold: {
+            amounts: [5000, 10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000],
+            periods: [3, 6, 12],
+            rate: 22.5
+        }
+    };
+
+    const langData = {
+        en: {
+            calcTitle: "Sejaya Loan Calculator", lblType: "Select Loan Category", lblAmt: "Desired Amount (Rs.)", lblPeriod: "Repayment Duration",
+            btnCalc: "Get Calculation", resEmi: "Monthly EMI", resSave: "Saving (1%)",
+            resTotalLbl: "Monthly Total Payment", resFullInt: "Total Interest Cost", resFullSave: "Final Savings Fund"
+        },
+        si: {
+            calcTitle: "සේජය ණය ගණකය", lblType: "ණය වර්ගය තෝරන්න", lblAmt: "ණය මුදල (රු.)", lblPeriod: "ගෙවීමේ කාලය",
+            btnCalc: "ගණනය කරන්න", resEmi: "මාසික වාරිකය", resSave: "ඉතිරිකිරීම (1%)",
+            resTotalLbl: "මුළු මාසික ගෙවීම", resFullInt: "මුළු පොලී පිරිවැය", resFullSave: "මුළු ඉතිරිකිරීම් අරමුදල"
+        },
+        ta: {
+            calcTitle: "Sejaya கடன் கால்குலேட்டர்", lblType: "கடன் வகையைத் தேர்ந்தெடுக்கவும்", lblAmt: "கடன் தொகை (Rs.)", lblPeriod: "திருப்பிச் செலுத்தும் காலம்",
+            btnCalc: "கணக்கிடுங்கள்", resEmi: "மாத தவணை", resSave: "சேமிப்பு (1%)",
+            resTotalLbl: "மொத்த மாதாந்திர கட்டணம்", resFullInt: "மொத்த வட்டிச் செலவு", resFullSave: "இறுதி சேமிப்பு நிதி"
+        }
+    };
+
+    function toggleLang() {
+        const langs = ['en', 'si', 'ta'];
+        let idx = langs.indexOf(currentLang);
+        currentLang = langs[(idx + 1) % 3];
+        const d = langData[currentLang];
+        for (let key in d) {
+            const el = document.getElementById(key);
+            if(el) el.innerText = d[key];
+        }
+        syncOptions();
+    }
+
+    function syncOptions() {
+        const type = document.getElementById('type').value;
+        const amtSel = document.getElementById('amount');
+        const perSel = document.getElementById('period');
+        
+        amtSel.innerHTML = "";
+        data[type].amounts.forEach(a => {
+            let opt = document.createElement('option'); opt.value = a;
+            opt.text = "Rs. " + a.toLocaleString(); amtSel.appendChild(opt);
+        });
+
+        perSel.innerHTML = "";
+        data[type].periods.forEach(p => {
+            let opt = document.createElement('option'); opt.value = p;
+            opt.text = p + (currentLang === 'si' ? " මාස" : " Months"); perSel.appendChild(opt);
+        });
+    }
+
+    function roundToTen(num) { return Math.round(num / 10) * 10; }
+
+    function calculate() {
+        const type = document.getElementById('type').value;
+        const amount = parseFloat(document.getElementById('amount').value);
+        const period = parseInt(document.getElementById('period').value);
+        const monthlySaving = amount * 0.01;
+        let totalMonthly = 0;
+
+        if ((type === 'jlg' || type === 'employer') && period === 6 && table6Month[amount]) {
+            totalMonthly = table6Month[amount];
+        } else if (type === 'jlg' || type === 'ind' || type === 'employer') {
+            const factor = data[type].factors ? data[type].factors[period] : (period === 6 ? 203.0 : 0);
+            totalMonthly = (amount / 1000) * (factor || 203.0);
+        } else {
+            const r = (22.5 / 100) / 12;
+            const emi = amount * r * Math.pow(1 + r, period) / (Math.pow(1 + r, period) - 1);
+            totalMonthly = emi + monthlySaving;
+        }
+
+        const roundedSaving = roundToTen(monthlySaving);
+        const finalTotal = roundToTen(totalMonthly);
+        const roundedEMI = finalTotal - roundedSaving;
+
+        const fullInterest = (roundedEMI * period) - amount;
+        const fullSave = (roundedSaving * period);
+
+        lastCalc = { type, amount, period, roundedEMI, roundedSaving, finalTotal, fullInterest, fullSave };
+
+        document.getElementById('result').style.display = 'block';
+        document.getElementById('outEMI').innerText = "Rs. " + roundedEMI.toLocaleString();
+        document.getElementById('outSaving').innerText = "Rs. " + roundedSaving.toLocaleString();
+        document.getElementById('outTotal').innerText = "Rs. " + finalTotal.toLocaleString();
+        document.getElementById('outFullInt').innerText = "Rs. " + roundToTen(fullInterest).toLocaleString();
+        document.getElementById('outFullSave').innerText = "Rs. " + fullSave.toLocaleString();
+        
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function shareWhatsApp() {
+        const text = `*SEJAYA LOAN PLAN*%0A------------------------%0A*Amount:* Rs. ${lastCalc.amount.toLocaleString()}%0A*Period:* ${lastCalc.period} Months%0A%0A*Monthly EMI:* Rs. ${lastCalc.roundedEMI.toLocaleString()}%0A*Monthly Saving:* Rs. ${lastCalc.roundedSaving.toLocaleString()}%0A*TOTAL PER MONTH:* Rs. ${lastCalc.finalTotal.toLocaleString()}%0A------------------------%0A*Total Interest:* Rs. ${roundToTen(lastCalc.fullInterest).toLocaleString()}%0A*Total Fund Savings:* Rs. ${lastCalc.fullSave.toLocaleString()}`;
+        window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    syncOptions();
+</script>
+
+</body>
+</html>
